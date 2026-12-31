@@ -135,8 +135,8 @@ export default function PostTicket({
     <div className="screen">
       <header className="top">
         <div>
-          <div className="small muted">{editing ? "Update your listing" : "Sell a leftover ticket"}</div>
-          <h2>{editing ? "Edit listing" : "Post a ticket"}</h2>
+          <div className="small muted">{editing ? "Update your listing" : "Sell tickets"}</div>
+          <h2>{editing ? "Edit listing" : "Listing details"}</h2>
         </div>
       </header>
 
@@ -236,7 +236,7 @@ export default function PostTicket({
         )}
 
         <div className="field">
-          <label htmlFor="paid">Paid</label>
+          <label htmlFor="paid">Original price (₹)</label>
           <input
             id="paid"
             inputMode="numeric"
@@ -247,7 +247,7 @@ export default function PostTicket({
         </div>
         <div className="field">
           <label htmlFor="ask" style={{ color: "var(--purple)" }}>
-            Your ask
+            Selling price (₹)
           </label>
           <input
             id="ask"

@@ -72,7 +72,7 @@ export default function Messages({ go }: { go: (s: Screen) => void }) {
                   textOverflow: "ellipsis",
                 }}
               >
-                {c.lastMessage ?? "New swap — say hello 👋"}
+                {c.lastMessage ?? "New swap — say hello"}
               </div>
             </div>
           </button>

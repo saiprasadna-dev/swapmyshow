@@ -43,7 +43,7 @@ function App() {
   screenRef.current = screen;
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    StatusBar.setBackgroundColor({ color: "#090f22" }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: "#101c2b" }).catch(() => {});
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     const sub = CapApp.addListener("backButton", () => {
       const s = screenRef.current;

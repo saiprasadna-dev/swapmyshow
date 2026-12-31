@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inr } from "../data";
 import {
@@ -183,7 +184,7 @@ export default function Chat({
             className={`poster poster-cat-${l.category.toLowerCase()}`}
             aria-hidden
           >
-            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : null}
+            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : <Icon name="ticket" />}
           </div>
           <div className="listing-body">
             <div className="listing-title">{l.title}</div>

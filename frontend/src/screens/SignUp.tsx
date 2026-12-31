@@ -1,10 +1,10 @@
 import { Icon } from "../Icon";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { Verified } from "../components";
 import { GoogleSignInButton } from "../auth";
 import {
   apiConfigured,
+  authConfigured,
   login,
   requestSignupOtp,
   verifySignupOtp,
@@ -34,18 +34,13 @@ export default function SignUp({
             <Icon name="ticket" />
           </div>
           <h1>SwapMyShow</h1>
-          <p>Last-minute tickets. Save money.</p>
-          <ul className="auth-points">
-            <li>Leftover movie, concert and sports tickets</li>
-            <li>Venue, date and price up front</li>
-            <li>Chat and swap — no payments on the app</li>
-            <li>Verified members only</li>
-          </ul>
+          <p>Buy and sell tickets directly with other fans.</p>
         </div>
       </aside>
 
       <div className="auth-panel">
         <div className="auth-panel-card">
+          {!forgot && <h2>{mode === "login" ? "Welcome back" : "Create an account"}</h2>}
           {apiConfigured ? (
             forgot ? (
               <ForgotForm onUser={onUser} onBack={() => setForgot(false)} />
@@ -77,7 +72,7 @@ export default function SignUp({
           )}
 
           {/* Google sign-in is web-only; the Android app uses email + password. */}
-          {!Capacitor.isNativePlatform() && (
+          {authConfigured && !Capacitor.isNativePlatform() && (
             <>
               <hr className="tear" />
               <div className="row" style={{ justifyContent: "center" }}>
@@ -88,7 +83,7 @@ export default function SignUp({
         </div>
 
         <div className="auth-trust">
-          <Verified label="Verified members only" />
+          Arrange transfers directly with the seller. Payments take place outside SwapMyShow.
         </div>
       </div>
     </div>

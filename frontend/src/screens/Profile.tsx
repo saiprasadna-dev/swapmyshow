@@ -258,7 +258,7 @@ function PhoneVerify({ onVerified }: { onVerified: (u: AuthUser) => void }) {
     >
       <div className="row between" style={{ gap: 8 }}>
         <strong style={{ fontFamily: "var(--display)", fontSize: 14 }}>
-          📱 Verify your phone
+          Verify your phone
         </strong>
         {step === "idle" && (
           <button className="btn btn-primary btn-small" onClick={request} disabled={busy}>

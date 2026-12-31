@@ -86,8 +86,7 @@ export default function ListingDetail({
             <div className={`poster poster-lg poster-cat-${l.category.toLowerCase()}`} aria-hidden>
               {l.screenshotUrl ? (
                 <img src={l.screenshotUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : null}
-              <span className="event-cat">{l.category}</span>
+              ) : <><Icon name="ticket" /><span className="event-cat">{l.category}</span></>}
             </div>
             <div className="listing-hero-body">
               <h1>{l.title}</h1>
@@ -98,7 +97,7 @@ export default function ListingDetail({
                 </div>
                 <div>
                   <span className="muted">When</span>
-                  <strong>{l.when}</strong>
+                  <strong>{new Date(l.eventAt).toLocaleString("en-IN", {dateStyle:"medium", timeStyle:"short"})}</strong>
                 </div>
               </div>
               <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 10 }}>
@@ -136,15 +135,13 @@ export default function ListingDetail({
           >
             <strong style={{ fontFamily: "var(--display)" }}>How the swap works</strong>
             <p style={{ margin: "4px 0 0", color: "var(--ink-2)" }}>
-              Chat → confirm → {l.seller.name.split(" ")[0]} transfers the e-ticket
-              to you directly. The platform connects you both — you settle the
-              transfer in chat.
+              Agree on the price and transfer method with {l.seller.name.split(" ")[0]} in chat. Confirm only after you receive the ticket.
             </p>
           </div>
 
           <div className="stack listing-cta">
             <button className="btn btn-primary" onClick={openChat} disabled={starting}>
-              <Icon name="messages" /> {starting ? "Opening chat…" : "Chat to confirm"}
+              <Icon name="messages" /> {starting ? "Opening chat…" : "Contact seller"}
             </button>
             <button
               className="btn btn-outline"
@@ -154,7 +151,7 @@ export default function ListingDetail({
               {saved ? "♥ Saved" : "♡ Save"}
             </button>
             <p className="small muted" style={{ textAlign: "center", margin: 0 }}>
-              Seller confirms &amp; hands off the ticket directly.
+              Payments take place outside SwapMyShow.
             </p>
           </div>
         </aside>

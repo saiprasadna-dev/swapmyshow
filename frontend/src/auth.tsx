@@ -95,9 +95,9 @@ export function GoogleSignInButton({
           theme: "outline",
           size: "large",
           text: "signin_with",
-          shape: "pill",
+          shape: "rectangular",
           logo_alignment: "left",
-          width: 300,
+          width: Math.min(340, window.innerWidth - 48),
         });
         setStatus("ready");
       })

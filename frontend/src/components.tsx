@@ -26,20 +26,15 @@ export function TicketCard({
   trailing?: React.ReactNode;
 }) {
   const l = listing;
+  const date = new Date(l.eventAt);
   const pct = savePct(l);
   const showSave = Number.isFinite(pct) && pct > 0 && pct < 90;
   return (
     <button className="event-card" onClick={onOpen} type="button">
-      <div className={`event-poster poster-cat-${l.category.toLowerCase()}`} aria-hidden>
-        {l.screenshotUrl ? (
-          <img src={l.screenshotUrl} alt="" />
-        ) : null}
-        <span className="event-cat">{l.category}</span>
-        {l.status === "sold" && <span className="event-sold">Sold</span>}
-        {l.countdown && l.status !== "sold" && (
-          <span className="badge badge-urgent event-urgent">{l.countdown}</span>
-        )}
-      </div>
+      <time className="date-block" dateTime={l.eventAt}>
+        <span>{date.toLocaleDateString("en-IN", { month: "short" })}</span>
+        <strong>{date.getDate()}</strong>
+      </time>
       <div className="event-body">
         <div className="event-title">{l.title}</div>
         <div className="event-venue">
@@ -47,17 +42,15 @@ export function TicketCard({
           {l.city ? ` · ${l.city}` : ""}
         </div>
         <div className="event-when">
-          {l.when}
-          {l.seats.length > 0 && (
-            <>
-              {" · "}
-              <span className="seat-code">{l.seats.join("–")}</span>
-            </>
-          )}
+          {date.toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"})} · {l.category}
+        </div>
+        <div className="event-meta">
+          {l.seats.length || 1} {l.seats.length > 1 ? "tickets" : "ticket"}
+          {l.seller.verified && <Verified label="Verified seller" />}
         </div>
         <div className="event-foot">
           <div className="event-price-block">
-            <span className="was">{inr(l.paid)}</span>
+            {l.paid > l.price && <span className="was">{inr(l.paid)}</span>}
             <span className="price">{inr(l.price)}</span>
           </div>
           <div className="event-foot-right">
@@ -65,8 +58,8 @@ export function TicketCard({
               <span className="badge badge-sold">Sold</span>
             ) : (
               <>
-                {showSave && <span className="event-save">save {pct}%</span>}
-                {l.seller.verified && <Verified />}
+                {showSave && <span className="event-save">{pct}% off</span>}
+
               </>
             )}
           </div>

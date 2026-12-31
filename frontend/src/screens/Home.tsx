@@ -1,6 +1,6 @@
 import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
-import { type Category, type Listing, inr } from "../data";
+import { type Category, type Listing } from "../data";
 import { fetchListings, ApiError } from "../apiClient";
 import { BottomNav, TicketCard } from "../components";
 import type { Screen } from "../App";
@@ -8,6 +8,7 @@ import type { Screen } from "../App";
 const cats: ("All" | Category)[] = ["All", "Movies", "Concerts", "Sports", "Events", "Travel"];
 
 export default function Home({ go }: { go: (s: Screen) => void }) {
+  const [city, setCity] = useState("");
   const [loading, setLoading] = useState(true);
   const [lowest, setLowest] = useState(false);
   const [cat, setCat] = useState<(typeof cats)[number]>("All");
@@ -27,23 +28,33 @@ export default function Home({ go }: { go: (s: Screen) => void }) {
     };
   }, []);
 
-  const feed = all.filter((l) => cat === "All" || l.category === cat);
-  if (lowest) feed.sort((a, b) => a.price - b.price);
-  const pick = lowest ? undefined : feed.find((l) =>
-    l.timeBucket === "tonight" && l.status !== "sold" && Date.parse(l.eventAt) > Date.now()
-  );
-  const remaining = feed.filter((l) => l !== pick);
-  const count = Math.max(1, pick?.seats.length ?? 0);
+  const cities = [...new Set(all.map(l => l.city).filter((v): v is string => !!v))].sort();
+  const feed = all.filter(l => (cat === "All" || l.category === cat) && (!city || l.city === city));
+  feed.sort((a,b) => lowest ? a.price - b.price : Date.parse(a.eventAt) - Date.parse(b.eventAt));
 
   return (
     <div className="screen">
       <header className="home-brand">
         <span className="auth-mark"><Icon name="ticket" /></span>
         <h1>SwapMyShow</h1>
+        {cities.length > 0 && (
+          <label className="city-choice">
+            <Icon name="pin" />
+            <select aria-label="Filter by city" value={city} onChange={e => setCity(e.target.value)}>
+              <option value="">All cities</option>
+              {cities.map(c => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        )}
       </header>
       <button className="home-search" onClick={() => go({ name: "search" })}>
         <Icon name="search" /> Search movies, events or venues
       </button>
+      <section className="market-banner">
+        <h2>Plans changed?</h2>
+        <p>Find someone for your tickets.</p>
+        <button onClick={() => go({ name: "post" })}>List tickets <Icon name="arrow" /></button>
+      </section>
       <div className="chip-row home-cats" aria-label="Category">
         {cats.map((c) => (
           <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}
@@ -52,34 +63,19 @@ export default function Home({ go }: { go: (s: Screen) => void }) {
           </button>
         ))}
       </div>
-      {pick && (
-        <button className="featured" onClick={() => go({ name: "listing", id: pick.id })}>
-          <div className={`scene poster-cat-${pick.category.toLowerCase()}`}>
-            <span>✦ Tonight’s pick</span>
-            <h2>{pick.title}</h2>
-            <div>{[pick.when, pick.venue, pick.city].filter(Boolean).join(" · ")}</div>
-          </div>
-          <div className="stub">
-            <strong>{inr(pick.price)}</strong>
-            {pick.paid > pick.price && <s>{inr(pick.paid)}</s>}
-            <span>{count} ticket{count > 1 && "s"}</span>
-            <span className="view">View <Icon name="arrow" /></span>
-          </div>
-        </button>
-      )}
       {loading && <p role="status" className="muted">Finding tickets…</p>}
-      {remaining.length > 0 && (
+      {feed.length > 0 && (
         <div className="row between feed-head">
-          <h3>{pick ? "More tickets" : "Available tickets"}</h3>
+          <h3>Upcoming tickets</h3>
           {feed.length > 1 && (
             <button aria-pressed={lowest} onClick={() => setLowest(!lowest)}>
-              {lowest ? "Lowest first ↑" : "Sort by price ↕"}
+              {lowest ? "Lowest first ↑" : "Sort by price"}
             </button>
           )}
         </div>
       )}
       <div className="listing-grid">
-        {remaining.map((l) => (
+        {feed.map((l) => (
           <TicketCard
             key={l.id}
             listing={l}
@@ -97,7 +93,7 @@ export default function Home({ go }: { go: (s: Screen) => void }) {
                 : `No ${cat.toLowerCase()} swaps yet.`}
           </strong>
           <p className="small muted" style={{ margin: "6px 0 12px" }}>
-            Have a ticket you can&apos;t use? List it in under a minute.
+            Have a ticket you can&apos;t use? List it here.
           </p>
           <button
             className="btn btn-outline btn-small"

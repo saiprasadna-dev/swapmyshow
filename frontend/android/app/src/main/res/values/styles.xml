@@ -4,22 +4,22 @@
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
         <!-- Customize your theme here. -->
-        <item name="colorPrimary">#415AFF</item>
-        <item name="colorPrimaryDark">#090F22</item>
-        <item name="colorAccent">#FFE781</item>
+        <item name="colorPrimary">#005f56</item>
+        <item name="colorPrimaryDark">#101c2b</item>
+        <item name="colorAccent">#005f56</item>
     </style>
 
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:windowBackground">#090F22</item>
-        <item name="android:navigationBarColor">#090F22</item>
-        <item name="android:statusBarColor">#090F22</item>
+        <item name="android:windowBackground">#101c2b</item>
+        <item name="android:navigationBarColor">#101c2b</item>
+        <item name="android:statusBarColor">#101c2b</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#090F22</item>
+        <item name="windowSplashScreenBackground">#101c2b</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>

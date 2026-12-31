@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
 import { inr } from "../data";
 import { fetchSwap, submitRating, ApiError, type SwapView } from "../apiClient";
@@ -69,7 +70,7 @@ export default function Rate({
             className={`poster poster-cat-${l.category.toLowerCase()}`}
             aria-hidden
           >
-            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : null}
+            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : <Icon name="ticket" />}
           </div>
           <div className="listing-body">
             <div className="listing-title">{l.title}</div>

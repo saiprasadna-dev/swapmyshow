@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
 import { inr } from "../data";
 import { fetchSwap, advanceSwap, type SwapView } from "../apiClient";
@@ -93,7 +94,7 @@ export default function Confirmed({
             className={`poster poster-cat-${l.category.toLowerCase()}`}
             aria-hidden
           >
-            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : null}
+            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : <Icon name="ticket" />}
           </div>
           <div className="listing-body">
             <div className="listing-title">{l.title}</div>
