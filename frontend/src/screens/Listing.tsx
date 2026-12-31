@@ -2,26 +2,33 @@ import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
 import type { Listing } from "../data";
 import { inr, savePct } from "../data";
-import { fetchListing, startSwap, toggleSaved } from "../apiClient";
+import { fetchListing, fetchSavedListings, startSwap, toggleSaved } from "../apiClient";
 import { SellerCard, Verified } from "../components";
 import type { Screen } from "../App";
 
 export default function ListingDetail({
-  id,
+  id, userId, from,
   go,
 }: {
   id: number;
+  userId?: number;
+  from?: Screen;
   go: (s: Screen) => void;
 }) {
   const [l, setL] = useState<Listing | null>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(true);
   const [saved, setSaved] = useState(false);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     let active = true;
+    fetchSavedListings().then(items => active && setSaved(items.some(item => item.id === id)))
+      .catch(() => {})
+      .finally(() => active && setSaving(false));
     fetchListing(id)
       .then((listing) => active && setL(listing))
-      .catch(() => active && setL(null));
+      .catch(() => active && setError("This listing couldn’t be loaded."));
     return () => {
       active = false;
     };
@@ -34,19 +41,25 @@ export default function ListingDetail({
       const swap = await startSwap(l.id);
       go({ name: "chat", swapId: swap.id });
     } catch {
+      setError("Couldn’t open this chat. Please try again.");
       setStarting(false);
     }
   };
 
   const save = async () => {
     if (!l) return;
+    setError("");
+    setSaving(true);
     const next = !saved;
     setSaved(next);
     try {
       const result = await toggleSaved(l.id);
       setSaved(result);
     } catch {
-      setSaved(!next); // revert on failure
+      setSaved(!next);
+      setError("Couldn’t update your saved tickets.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -54,14 +67,14 @@ export default function ListingDetail({
     return (
       <div className="screen no-nav">
         <header className="top">
-          <button className="icon-btn back" aria-label="Back" onClick={() => go({ name: "home" })}>
+          <button className="icon-btn back" aria-label="Back" onClick={() => go(from ?? { name: "home" })}>
             ←
           </button>
           <h3>Listing</h3>
           <span style={{ width: 40 }} />
         </header>
         <p className="small muted" style={{ textAlign: "center", marginTop: 40 }}>
-          Loading…
+          {error || "Loading…"}
         </p>
       </div>
     );
@@ -73,7 +86,7 @@ export default function ListingDetail({
   return (
     <div className="screen no-nav listing-screen">
       <header className="top">
-        <button className="icon-btn back" aria-label="Back" onClick={() => go({ name: "home" })}>
+        <button className="icon-btn back" aria-label="Back" onClick={() => go(from ?? { name: "home" })}>
           ←
         </button>
         <h3>Listing</h3>
@@ -127,6 +140,9 @@ export default function ListingDetail({
         </div>
 
         <aside className="listing-aside">
+          {userId === l.sellerId ? (
+            <button className="btn btn-primary" onClick={() => go({name:"post", editId:id})}>Edit your listing</button>
+          ) : <>
           <SellerCard listing={l} />
 
           <div
@@ -135,7 +151,7 @@ export default function ListingDetail({
           >
             <strong style={{ fontFamily: "var(--display)" }}>How the swap works</strong>
             <p style={{ margin: "4px 0 0", color: "var(--ink-2)" }}>
-              Agree on the price and transfer method with {l.seller.name.split(" ")[0]} in chat. Confirm only after you receive the ticket.
+              Agree on the price in chat. Confirm receipt only after {l.seller.name.split(" ")[0]} transfers the ticket.
             </p>
           </div>
 
@@ -145,6 +161,7 @@ export default function ListingDetail({
             </button>
             <button
               className="btn btn-outline"
+              disabled={saving}
               onClick={save}
               aria-pressed={saved}
             >
@@ -154,6 +171,8 @@ export default function ListingDetail({
               Payments take place outside SwapMyShow.
             </p>
           </div>
+          {error && <p role="alert" className="chat-note">{error}</p>}
+          </>}
         </aside>
       </div>
     </div>

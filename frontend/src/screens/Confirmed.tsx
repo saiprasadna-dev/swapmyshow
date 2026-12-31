@@ -1,7 +1,7 @@
 import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
 import { inr } from "../data";
-import { fetchSwap, advanceSwap, type SwapView } from "../apiClient";
+import { fetchSwap, type SwapView } from "../apiClient";
 import type { Screen } from "../App";
 
 const seatLabel = (seats: string[]) =>
@@ -20,38 +20,25 @@ export default function Confirmed({
   go: (s: Screen) => void;
 }) {
   const [swap, setSwap] = useState<SwapView | null>(null);
-  const [transferred, setTransferred] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetchSwap(swapId)
-      .then((s) => {
-        if (!active) return;
-        setSwap(s);
-        setTransferred(s.sellerMarkedTransferred || s.step === "done");
-      })
-      .catch(() => {});
+      .then((s) => active && setSwap(s))
+      .catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
   }, [swapId]);
 
-  const markTransferred = async () => {
-    setTransferred(true);
-    try {
-      const updated = await advanceSwap(swapId, "transfer");
-      setSwap(updated);
-    } catch {
-      setTransferred(false);
-    }
-  };
-
   if (!swap) {
     return (
       <div className="screen no-nav">
         <p className="small muted" style={{ textAlign: "center", marginTop: 40 }}>
-          Loading…
+          {failed ? "Couldn’t load the swap." : "Loading…"}
         </p>
+        <button className="btn btn-outline" onClick={() => go({name:"messages"})}>Back to messages</button>
       </div>
     );
   }
@@ -80,9 +67,9 @@ export default function Confirmed({
           ✓
         </div>
         <div>
-          <h1 style={{ fontSize: 22 }}>You&apos;re booked in</h1>
+          <h1 style={{ fontSize: 22 }}>{swap.step === "done" ? "Transfer complete" : "Swap in progress"}</h1>
           <p className="muted" style={{ margin: "6px 0 0" }}>
-            Hand off the e-ticket in chat and you&apos;re set.
+            {swap.step === "done" ? "Both sides confirmed the ticket transfer." : "Check the current transfer status in chat."}
           </p>
         </div>
       </div>
@@ -128,25 +115,15 @@ export default function Confirmed({
       </div>
 
       <div className="stack confirmed-cta">
-        <button
-          className="btn btn-primary"
-          onClick={markTransferred}
-          disabled={transferred}
-          style={transferred ? { background: "var(--trust)", boxShadow: "none" } : undefined}
-        >
-          {transferred ? "✓ Marked as transferred" : "Mark as transferred"}
-        </button>
-        <button className="btn btn-outline" onClick={() => go({ name: "rate", swapId })}>
-          Rate this swap
-        </button>
+        {swap.step === "done" && (
+          <button className="btn btn-primary" onClick={() => go({ name: "rate", swapId })}>Rate this swap</button>
+        )}
         <button className="btn btn-ghost" onClick={() => go({ name: "chat", swapId })}>
           Back to chat
         </button>
       </div>
 
-      <div className="nudge">
-        <span aria-hidden>⚠</span> Only confirm once you have the ticket.
-      </div>
+
     </div>
   );
 }

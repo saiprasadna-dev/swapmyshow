@@ -25,7 +25,7 @@ export type Screen =
   | { name: "post"; editId?: number }
   | { name: "messages" }
   | { name: "profile" }
-  | { name: "listing"; id: number }
+  | { name: "listing"; id: number; from?: Screen }
   | { name: "chat"; swapId: number }
   | { name: "confirmed"; swapId: number }
   | { name: "rate"; swapId: number };
@@ -58,7 +58,7 @@ function App() {
           setScreen({ name: "messages" });
           break;
         case "listing":
-          setScreen({ name: "home" });
+          setScreen(s.from ?? { name: "home" });
           break;
         case "rate":
           setScreen({ name: "profile" });
@@ -149,9 +149,9 @@ function App() {
       {screen.name === "profile" && (
         <Profile go={go} user={user} onSignOut={handleSignOut} onUser={setUser} />
       )}
-      {screen.name === "listing" && <ListingDetail id={screen.id} go={go} />}
+      {screen.name === "listing" && <ListingDetail id={screen.id} go={go} userId={user?.id} from={screen.from} />}
       {screen.name === "chat" && (
-        <Chat swapId={screen.swapId} user={user} go={go} />
+        <Chat key={screen.swapId} swapId={screen.swapId} user={user} go={go} />
       )}
       {screen.name === "confirmed" && (
         <Confirmed swapId={screen.swapId} go={go} />

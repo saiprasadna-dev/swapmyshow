@@ -16,7 +16,7 @@ import {
   verifyPhone,
 } from "../authClient";
 
-const tabs = ["Selling", "Bought", "Saved"] as const;
+const tabs = ["Selling", "Buying", "Saved"] as const;
 
 export default function Profile({
   go,
@@ -29,6 +29,7 @@ export default function Profile({
   onSignOut?: () => void;
   onUser?: (u: AuthUser) => void;
 }) {
+  const [error, setError] = useState("");
   const [tab, setTab] = useState<(typeof tabs)[number]>("Selling");
   const [selling, setSelling] = useState<Listing[]>([]);
   const [saved, setSaved] = useState<Listing[]>([]);
@@ -36,9 +37,9 @@ export default function Profile({
 
   useEffect(() => {
     let active = true;
-    fetchMyListings().then((l) => active && setSelling(l)).catch(() => {});
-    fetchSavedListings().then((l) => active && setSaved(l)).catch(() => {});
-    fetchMySwaps().then((s) => active && setBought(s)).catch(() => {});
+    fetchMyListings().then((l) => active && setSelling(l)).catch(() => active && setError("Some tickets could not be loaded. Please reopen My tickets."));
+    fetchSavedListings().then((l) => active && setSaved(l)).catch(() => active && setError("Some tickets could not be loaded. Please reopen My tickets."));
+    fetchMySwaps().then((s) => active && setBought(s.filter(item => item.role === "buyer"))).catch(() => active && setError("Some tickets could not be loaded. Please reopen My tickets."));
     return () => {
       active = false;
     };
@@ -54,6 +55,7 @@ export default function Profile({
     try {
       await cancelListing(id);
     } catch {
+      setError("Couldn’t remove this listing. Try again.");
       setSelling(prev); // restore on failure
     }
   };
@@ -72,7 +74,7 @@ export default function Profile({
   ) : null;
 
   // The most recent completed swap the user can rate, if any.
-  const recentSwap = bought.find((s) => s.step === "done") ?? bought[0];
+  const recentSwap = bought.find((s) => s.step === "done");
 
   return (
     <div className="screen">
@@ -124,6 +126,7 @@ export default function Profile({
         ))}
       </div>
 
+      {error && <p role="alert" className="chat-note">{error}</p>}
       <div className="listing-grid">
         {tab === "Selling" &&
           selling.map((l) => (
@@ -131,7 +134,7 @@ export default function Profile({
               <TicketCard
                 listing={l}
                 onOpen={
-                  l.status === "sold" ? undefined : () => go({ name: "listing", id: l.id })
+                  l.status === "sold" ? undefined : () => go({ name: "listing", id: l.id, from: { name: "profile" } })
                 }
               />
               {l.status !== "sold" && (
@@ -154,7 +157,7 @@ export default function Profile({
               )}
             </div>
           ))}
-        {tab === "Bought" &&
+        {tab === "Buying" &&
           bought.map((s) => (
             <TicketCard
               key={s.id}
@@ -167,12 +170,12 @@ export default function Profile({
             <TicketCard
               key={l.id}
               listing={l}
-              onOpen={() => go({ name: "listing", id: l.id })}
+              onOpen={() => go({ name: "listing", id: l.id, from: { name: "profile" } })}
             />
           ))}
       </div>
       {((tab === "Selling" && selling.length === 0) ||
-        (tab === "Bought" && bought.length === 0) ||
+        (tab === "Buying" && bought.length === 0) ||
         (tab === "Saved" && saved.length === 0)) && (
         <p className="small muted empty-card" style={{ textAlign: "center", padding: 20 }}>
           Nothing here yet.

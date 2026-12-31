@@ -25,14 +25,14 @@ export default function Rate({
     let active = true;
     fetchSwap(swapId)
       .then((s) => active && setSwap(s))
-      .catch(() => {});
+      .catch(() => active && setError("load_failed"));
     return () => {
       active = false;
     };
   }, [swapId]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || !swap) return;
     setBusy(true);
     setError(null);
     try {
@@ -48,7 +48,7 @@ export default function Rate({
     }
   };
 
-  // Fall back to a neutral placeholder until the swap loads.
+  if (!swap) return <div className="screen no-nav"><p role="status">{error ? "Couldn’t load this swap." : "Loading swap…"}</p><button className="btn btn-outline" onClick={() => go({name:"messages"})}>Back to messages</button></div>;
   const s = swap?.listing.seller ?? { name: "Seller", swaps: 0 };
   const l = swap?.listing;
   const other =

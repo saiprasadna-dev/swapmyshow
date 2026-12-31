@@ -70,8 +70,8 @@ export default function PostTicket({
     };
   }, [editing, editId]);
 
-  const whenValid = when !== "" && !Number.isNaN(new Date(when).getTime());
-  const ready = event.trim() !== "" && ask !== "" && whenValid;
+  const whenValid = Date.parse(when) > Date.now();
+  const ready = event.trim() !== "" && Number(ask) > 0 && whenValid && !uploading;
 
   const onPickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -90,6 +90,7 @@ export default function PostTicket({
 
   const submit = async () => {
     if (!ready || busy) return;
+    if (Date.parse(when) <= Date.now()) { setError("past_date"); return; }
     setBusy(true);
     setError(null);
     const seatList = seats.split(/[,\s–-]+/).map((s) => s.trim()).filter(Boolean);
@@ -143,7 +144,7 @@ export default function PostTicket({
       <div className="chip-row" aria-label="Category">
         {cats.map((c) => (
           <button
-            key={c}
+            key={c} aria-pressed={cat === c}
             className={`chip ${cat === c ? "on-purple" : ""}`}
             onClick={() => setCat(c)}
           >
@@ -242,7 +243,7 @@ export default function PostTicket({
             inputMode="numeric"
             placeholder="₹320"
             value={paid}
-            onChange={(e) => setPaid(e.target.value)}
+            onChange={(e) => setPaid(e.target.value.replace(/\D/g,""))}
           />
         </div>
         <div className="field">
@@ -254,13 +255,14 @@ export default function PostTicket({
             inputMode="numeric"
             placeholder="₹180"
             value={ask}
-            onChange={(e) => setAsk(e.target.value)}
+            onChange={(e) => setAsk(e.target.value.replace(/\D/g,""))}
             style={{ borderColor: "var(--purple-border)", background: "var(--purple-soft)" }}
           />
         </div>
       </div>
 
       <div className="form-actions">
+        {posted === null && !ready && <p className="small muted" role="status">{uploading ? "Uploading ticket…" : when && !whenValid ? "Choose a future date and time." : "Enter the event, a future date and a selling price above ₹0."}</p>}
         {posted !== null ? (
           <div className="ticket" style={{ textAlign: "center", background: "var(--trust-bg)", borderColor: "var(--brand-border)" }}>
             <strong style={{ color: "var(--trust)" }}>
@@ -274,7 +276,7 @@ export default function PostTicket({
             <button
               className="btn btn-outline btn-small"
               style={{ margin: "0 auto" }}
-              onClick={() => go({ name: "listing", id: posted })}
+              onClick={() => go({ name: "listing", id: posted, from: { name: "profile" } })}
             >
               View listing
             </button>
@@ -283,7 +285,7 @@ export default function PostTicket({
           <>
             {error && (
               <p className="small" style={{ color: "var(--danger, #c0392b)", textAlign: "center", marginBottom: 8 }}>
-                {error === "not_editable"
+                {error === "past_date" ? "Choose a future date and time." : error === "not_editable"
                   ? "This listing can no longer be edited."
                   : "Couldn't save — check the details and try again."}
               </p>
