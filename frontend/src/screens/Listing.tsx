@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useState } from "react";
 import type { Listing } from "../data";
 import { inr, savePct } from "../data";
@@ -81,13 +82,11 @@ export default function ListingDetail({
 
       <div className="listing-layout">
         <div className="listing-main">
-          <div className="ticket listing-hero" style={{ padding: 0, overflow: "hidden", ["--notch-y" as never]: "42%" }}>
+          <div className="ticket listing-hero" style={{ padding: 0, overflow: "hidden", ["--notch-y" as never]: "50%" }}>
             <div className={`poster poster-lg poster-cat-${l.category.toLowerCase()}`} aria-hidden>
               {l.screenshotUrl ? (
                 <img src={l.screenshotUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              ) : (
-                l.emoji
-              )}
+              ) : null}
               <span className="event-cat">{l.category}</span>
             </div>
             <div className="listing-hero-body">
@@ -100,10 +99,6 @@ export default function ListingDetail({
                 <div>
                   <span className="muted">When</span>
                   <strong>{l.when}</strong>
-                </div>
-                <div>
-                  <span className="muted">Price</span>
-                  <strong className="price">{inr(l.price)}</strong>
                 </div>
               </div>
               <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 10 }}>
@@ -149,7 +144,7 @@ export default function ListingDetail({
 
           <div className="stack listing-cta">
             <button className="btn btn-primary" onClick={openChat} disabled={starting}>
-              💬 {starting ? "Opening chat…" : "Chat to confirm"}
+              <Icon name="messages" /> {starting ? "Opening chat…" : "Chat to confirm"}
             </button>
             <button
               className="btn btn-outline"

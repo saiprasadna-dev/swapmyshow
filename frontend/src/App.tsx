@@ -35,13 +35,15 @@ function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const go = (s: Screen) => setScreen(s);
 
-  // Native app shell (Android via Capacitor): purple status bar, and make the
+  useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+
+  // Native app shell (Android via Capacitor): midnight status bar, and make the
   // hardware back button navigate between screens instead of closing the app.
   const screenRef = useRef(screen);
   screenRef.current = screen;
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    StatusBar.setBackgroundColor({ color: "#7c3aed" }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: "#090f22" }).catch(() => {});
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     const sub = CapApp.addListener("backButton", () => {
       const s = screenRef.current;

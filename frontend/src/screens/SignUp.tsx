@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Verified } from "../components";
@@ -30,7 +31,7 @@ export default function SignUp({
       <aside className="auth-brand">
         <div className="auth-brand-inner">
           <div className="auth-mark" aria-hidden>
-            S
+            <Icon name="ticket" />
           </div>
           <h1>SwapMyShow</h1>
           <p>Last-minute tickets. Save money.</p>

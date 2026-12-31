@@ -69,7 +69,7 @@ export default function Rate({
             className={`poster poster-cat-${l.category.toLowerCase()}`}
             aria-hidden
           >
-            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : l.emoji}
+            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : null}
           </div>
           <div className="listing-body">
             <div className="listing-title">{l.title}</div>
@@ -120,20 +120,15 @@ export default function Rate({
         />
       </div>
 
-      <div className="ticket confirm-card">
-        <div className="confirm-card-kicker">Why we&apos;re safer</div>
-        <ul className="check-list">
-          <li>
-            <span className="tick">✓</span> ID verified
-          </li>
-          <li>
-            <span className="tick">✓</span> Phone verified
-          </li>
-          <li>
-            <span className="tick">✓</span> {s.swaps} successful swaps
-          </li>
-        </ul>
-      </div>
+      {swap?.role === "buyer" && (
+        <div className="ticket confirm-card">
+          <div className="confirm-card-kicker">Seller history</div>
+          <ul className="check-list">
+            {swap.listing.seller.verified && <li><span className="tick">✓</span> Verified seller</li>}
+            <li><span className="tick">✓</span> {s.swaps} successful swaps</li>
+          </ul>
+        </div>
+      )}
 
       <div className="rate-cta">
         {done ? (

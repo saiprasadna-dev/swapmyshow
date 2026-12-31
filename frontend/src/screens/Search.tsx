@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useMemo, useState } from "react";
 import { type Category, type Listing } from "../data";
 import { fetchListings } from "../apiClient";
@@ -29,7 +30,7 @@ export default function Search({ go }: { go: (s: Screen) => void }) {
   const results = useMemo(
     () =>
       all.filter((l) => {
-        if (q && !l.title.toLowerCase().includes(q.toLowerCase())) return false;
+        if (q && ![l.title, l.city, l.venue].join(" ").toLowerCase().includes(q.trim().toLowerCase())) return false;
         if (cat && l.category !== cat) return false;
         if (when === "Tonight" && l.timeBucket !== "tonight") return false;
         if (when === "This week" && l.timeBucket === "weekend") return false;
@@ -50,7 +51,7 @@ export default function Search({ go }: { go: (s: Screen) => void }) {
       </header>
 
       <div className="search-bar">
-        <span aria-hidden>⌕</span>
+        <Icon name="search" />
         <input
           placeholder="Search events, venues…"
           value={q}

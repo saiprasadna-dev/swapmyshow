@@ -5,8 +5,7 @@ name: Android build (debug APK)
 # Actions tab -> "Android build (debug APK)" -> "Run workflow", then download the
 # "swapmyshow-debug-apk" artifact and sideload app-debug.apk onto a phone.
 #
-# Set repository variable VITE_API_URL (Settings -> Secrets and variables ->
-# Actions -> Variables) to your deployed Worker URL so the app can reach the API.
+# Override VITE_API_URL in Actions variables to build against another Worker.
 
 on:
   workflow_dispatch:
@@ -20,14 +19,14 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Build the web app
         working-directory: frontend
         env:
           # Baked into the bundle at build time. Point at the live Worker so the
           # installed app can reach the API (a phone can't see localhost).
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://swapmyshow-backend.swapmyshow.workers.dev' }}
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: |
           npm ci

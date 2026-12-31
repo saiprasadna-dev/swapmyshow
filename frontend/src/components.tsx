@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import type { Listing } from "./data";
 import { inr, savePct } from "./data";
 import type { Screen } from "./App";
@@ -13,7 +14,7 @@ export const Countdown = ({ value }: { value: string }) => (
   <span className="badge badge-urgent">⏳ {value}</span>
 );
 
-/* ---------- event / poster card (BookMyShow-style listing) ---------- */
+/* ---------- ticket listing ---------- */
 
 export function TicketCard({
   listing,
@@ -32,13 +33,11 @@ export function TicketCard({
       <div className={`event-poster poster-cat-${l.category.toLowerCase()}`} aria-hidden>
         {l.screenshotUrl ? (
           <img src={l.screenshotUrl} alt="" />
-        ) : (
-          <span className="event-emoji">{l.emoji}</span>
-        )}
+        ) : null}
         <span className="event-cat">{l.category}</span>
         {l.status === "sold" && <span className="event-sold">Sold</span>}
         {l.countdown && l.status !== "sold" && (
-          <span className="badge badge-urgent event-urgent">⏳ {l.countdown}</span>
+          <span className="badge badge-urgent event-urgent">{l.countdown}</span>
         )}
       </div>
       <div className="event-body">
@@ -97,8 +96,7 @@ export function SellerCard({ listing }: { listing: Listing }) {
           {s.verified && <Verified />}
         </div>
         <div className="small muted">
-          ★ {s.rating.toFixed(1)} · {s.swaps} swaps · ID + phone verified ·
-          fast replies
+          ★ {s.rating.toFixed(1)} · {s.swaps} swaps
         </div>
       </div>
     </div>
@@ -148,18 +146,18 @@ export function BottomNav({
   return (
     <nav className="bottom-nav" aria-label="Main">
       <button className={active === "home" ? "on" : ""} onClick={() => go({ name: "home" })}>
-        <span className="nav-icon">⌂</span>
+        <span className="nav-icon"><Icon name="home" /></span>
         <span>Home</span>
       </button>
       <button
         className={active === "search" ? "on" : ""}
         onClick={() => go({ name: "search" })}
       >
-        <span className="nav-icon">⌕</span>
+        <span className="nav-icon"><Icon name="search" /></span>
         <span>Search</span>
       </button>
-      <button className="nav-post" onClick={() => go({ name: "post" })}>
-        <span className="nav-icon">＋</span>
+      <button className={active === "post" ? "nav-post on" : "nav-post"} onClick={() => go({ name: "post" })}>
+        <span className="nav-icon"><Icon name="post" /></span>
         <span>Sell</span>
       </button>
       <button
@@ -167,7 +165,7 @@ export function BottomNav({
         onClick={() => go({ name: "messages" })}
       >
         <span className="nav-icon" style={{ position: "relative" }}>
-          ✉
+          <Icon name="messages" />
           {unread > 0 && (
             <span className="nav-badge" aria-label={`${unread} unread`}>
               {unread > 9 ? "9+" : unread}
@@ -180,7 +178,7 @@ export function BottomNav({
         className={active === "profile" ? "on" : ""}
         onClick={() => go({ name: "profile" })}
       >
-        <span className="nav-icon">◉</span>
+        <span className="nav-icon"><Icon name="profile" /></span>
         <span>My tickets</span>
       </button>
     </nav>

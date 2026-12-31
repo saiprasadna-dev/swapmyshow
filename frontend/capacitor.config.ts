@@ -15,15 +15,15 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      // Brand purple, matching --brand in src/index.css.
-      backgroundColor: '#7c3aed',
+      // Blue Hour, matching --bg in src/index.css.
+      backgroundColor: '#090f22',
       launchShowDuration: 800,
       launchAutoHide: true,
       showSpinner: false,
     },
     StatusBar: {
-      backgroundColor: '#7c3aed',
-      style: 'LIGHT',
+      backgroundColor: '#090f22',
+      style: 'DARK',
     },
   },
 };

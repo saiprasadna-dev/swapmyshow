@@ -183,7 +183,7 @@ export default function Chat({
             className={`poster poster-cat-${l.category.toLowerCase()}`}
             aria-hidden
           >
-            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : l.emoji}
+            {l.screenshotUrl ? <img src={l.screenshotUrl} alt="" /> : null}
           </div>
           <div className="listing-body">
             <div className="listing-title">{l.title}</div>

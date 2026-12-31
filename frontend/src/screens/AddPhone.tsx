@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useState } from "react";
 import { setPhone, OtpError, type AuthUser } from "../authClient";
 
@@ -34,7 +35,7 @@ export default function AddPhone({
       <aside className="auth-brand">
         <div className="auth-brand-inner">
           <div className="auth-mark" aria-hidden>
-            S
+            <Icon name="ticket" />
           </div>
           <h1>One last thing</h1>
           <p>Add your phone so buyers and sellers can reach you for the swap.</p>
